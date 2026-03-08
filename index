@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPT Calendar 2026 — Error Prevention Tools</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #1a237e;
+      --orange:  #e65100;
+      --white:   #ffffff;
+      --offwhite:#f5f5f5;
+      --border:  #d0d0d0;
+      --text:    #1a1a1a;
+      --muted:   #555555;
+      --link:    #1565C0;
+    }
+
+    html { font-size: 13px; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--offwhite);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* ── Page wrapper ─────────────────────────────────────── */
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 0 40px;
+      background: var(--white);
+      min-height: 100vh;
+    }
+
+    /* ── Status bar ───────────────────────────────────────── */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--navy);
+      color: #fff;
+      padding: 7px 16px;
+      font-size: 0.75rem;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .live-dot {
+      width: 8px; height: 8px;
+      background: #4caf50;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+      animation: blink 1.4s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+    .status-bar .clock { font-variant-numeric: tabular-nums; }
+
+    /* ── Document header ──────────────────────────────────── */
+    .doc-header {
+      text-align: center;
+      padding: 22px 16px 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    .facops-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .logo-icon {
+      width: 76px; height: 76px;
+      border: 3px solid var(--navy);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .logo-facops { font-size: 2.4rem; font-weight: 900; color: var(--navy); line-height: 1; }
+    .logo-ep     { font-size: 1.35rem; font-weight: 700; color: var(--orange); }
+    .doc-title   { font-size: 1.55rem; font-weight: 900; letter-spacing: 0.05em; margin: 6px 0 3px; }
+    .doc-title span { color: var(--orange); }
+    .doc-subtitle { font-style: italic; color: var(--muted); font-size: 0.85rem; }
+
+    /* ── Intro / feedback box ─────────────────────────────── */
+    .intro-section {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #e8eaf6;
+    }
+    .intro-section p { font-size: 0.82rem; color: var(--muted); line-height: 1.65; }
+    .intro-section p + p { margin-top: 6px; }
+    .intro-section a { color: var(--link); }
+
+    /* ── Quick Reference bar ──────────────────────────────── */
+    .qr-section {
+      padding: 12px 20px;
+      border-bottom: 2px solid var(--border);
+      background: #fafafa;
+    }
+    .qr-title {
+      font-weight: 700; font-size: 0.82rem;
+      color: var(--navy); text-align: center; margin-bottom: 8px;
+    }
+    .qr-pills {
+      display: flex; flex-wrap: wrap;
+      justify-content: center; gap: 6px;
+    }
+    .qr-pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      white-space: nowrap;
+    }
+
+    /* ── Quarter section ──────────────────────────────────── */
+    .quarter-wrap { padding: 18px 20px 0; }
+    .quarter-label {
+      font-size: 0.68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.12em;
+      color: var(--muted); margin-bottom: 6px;
+    }
+
+    /* ── 3-column month grid ──────────────────────────────── */
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .month-col { border-right: 1px solid var(--border); }
+    .month-col:last-child { border-right: none; }
+
+    .month-header {
+      padding: 9px 12px;
+      text-align: center;
+      font-weight: 700; font-size: 0.95rem;
+      color: #fff; letter-spacing: 0.03em;
+    }
+
+    /* ── Tool card ────────────────────────────────────────── */
+    .tool-card {
+      padding: 11px 13px;
+      border-top: 1px solid var(--border);
+      background: var(--white);
+    }
+    .tool-card-head {
+      display: flex; align-items: flex-start; gap: 7px;
+      margin-bottom: 5px;
+    }
+    .tool-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+    .tool-name { font-weight: 700; font-size: 0.83rem; color: var(--navy); line-height: 1.3; }
+    .tool-desc { font-size: 0.74rem; color: var(--muted); line-height: 1.6; margin-bottom: 5px; }
+    .tool-video { font-size: 0.71rem; }
+    .tool-video a { color: var(--link); text-decoration: none; }
+    .tool-video a:hover { text-decoration: underline; }
+
+    /* ── Divider ──────────────────────────────────────────── */
+    .section-hr { border: none; border-top: 2px solid var(--border); margin: 0 20px 18px; }
+
+    /* ── Error Precursors ─────────────────────────────────── */
+    .ep-section { padding: 0 20px 30px; }
+    .ep-section h2 {
+      text-align: center; font-size: 1.15rem; font-weight: 700;
+      color: var(--navy); margin-bottom: 10px;
+    }
+    .ep-intro {
+      font-size: 0.8rem; color: var(--muted); text-align: center;
+      max-width: 720px; margin: 0 auto 14px; line-height: 1.65;
+    }
+    .always-use-row {
+      display: flex; justify-content: center; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .au-badge {
+      background: #e8eaf6; border: 2px solid var(--navy);
+      border-radius: 20px; padding: 4px 16px;
+      font-size: 0.74rem; font-weight: 700; color: var(--navy);
+    }
+    .ep-table {
+      width: 100%; border-collapse: collapse; font-size: 0.78rem;
+    }
+    .ep-table th {
+      background: var(--navy); color: #fff;
+      padding: 8px 12px; text-align: left;
+      font-weight: 700; font-size: 0.79rem;
+      border: 1px solid #0d1b6e;
+    }
+    .ep-table td {
+      padding: 6px 12px; border: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .ep-table tr:nth-child(even) td { background: var(--offwhite); }
+
+    /* ── Footer ───────────────────────────────────────────── */
+    .doc-footer {
+      text-align: center; font-size: 0.68rem;
+      color: #aaa; padding: 14px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Responsive ───────────────────────────────────────── */
+    @media (max-width: 700px) {
+      .month-grid { grid-template-columns: 1fr; }
+      .month-col { border-right: none; border-bottom: 1px solid var(--border); }
+      .month-col:last-child { border-bottom: none; }
+      .logo-facops { font-size: 1.7rem; }
+      .logo-ep { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <div><span class="live-dot"></span>CLN Error Prevention Programme · EPT Calendar 2026</div>
+    <div class="clock" id="clock"></div>
+  </div>
+
+  <!-- Header -->
+  <div class="doc-header">
+    <div class="facops-logo">
+      <div class="logo-icon">⚙️</div>
+      <div>
+        <div class="logo-facops">FacOps</div>
+        <div class="logo-ep">Error Prevention</div>
+      </div>
+    </div>
+    <div class="doc-title">EPT CALENDAR <span>2026</span></div>
+    <div class="doc-subtitle">Error Prevention Tools Training Schedule</div>
+  </div>
+
+  <!-- Intro -->
+  <div class="intro-section">
+    <p>Thank you for your continued support in driving the Error Prevention program here at CLN. Your thoughts and feedback are incredibly valuable to us as we look to continuously improve the program.</p>
+    <p>We have put together a short feedback form that takes less than 3 minutes to complete, and we would love to hear from every member of the team.</p>
+    <p>Please complete the EPT Feedback Form <a href="https://docs.google.com/forms/d/e/1FAIpQLSekGCz1zZb3-_l9ljskLyoVUnoRF1f9r1-IINM83NLb6TgDGA/viewform?usp=header" target="_blank"><strong>HERE</strong></a>. Thanks</p>
+  </div>
+
+  <!-- Quick Reference -->
+  <div class="qr-section">
+    <div class="qr-title">📚 13 Error Prevention Tools Quick Reference</div>
+    <div class="qr-pills">
+      <span class="qr-pill">📋 Pre-Work Brief</span>
+      <span class="qr-pill">📖 Procedure Use &amp; Adherence</span>
+      <span class="qr-pill">👁️ Situational Awareness</span>
+      <span class="qr-pill">✓ Self-Check</span>
+      <span class="qr-pill">✓✓ Independent Verification</span>
+      <span class="qr-pill">⏸️ Take a Minute</span>
+      <span class="qr-pill">🧠 Critical Mindset</span>
+      <span class="qr-pill">🛑 Stop Work</span>
+      <span class="qr-pill">👥 Reader-Operator</span>
+      <span class="qr-pill">💬 3-Way Communication</span>
+      <span class="qr-pill">🏴 Flagging</span>
+      <span class="qr-pill">🤝 Peer Check</span>
+      <span class="qr-pill">📍 Placekeeping</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ Q1 -->
+  <div class="quarter-wrap">
+    <div class="quarter-label">Q1</div>
+    <div class="month-grid">
+
+      <!-- January -->
+      <div class="month-col">
+        <div class="month-header" style="background:#7B2D8B;">January 2026</div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">📋</span>
+            <span class="tool-name">Pre-Work Brief</span>
+          </div>
+          <p class="tool-desc">Pre-Work Briefings are opportunities to uncover misunderstandings, gaps in work readiness, safety concerns, or questions that workers may have. The collaborative briefs give opportunities to the work activity participants to ask questions and share knowledge.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ50/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">📖</span>
+            <span class="tool-name">Procedure Use and Adherence</span>
+          </div>
+          <p class="tool-desc">Well-designed FacOps procedures incorporate precautions, limitations, system limitations, safety, risks, and operational guidance. These procedures enable well-understood operations and maintenance.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ5z/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+      </div>
+
+      <!-- February -->
+      <div class="month-col">
+        <div class="month-header" style="background:#E91E8C;">February 2026</div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">👁️</span>
+            <span class="tool-name">Situational Awareness</span>
+          </div>
+          <p class="tool-desc">Central to error prevention is an awareness of one's own actions and behaviours, and the actions and behaviours of those around us. Situational Awareness is the behaviour of teams and managers to observe, coach, and uphold high team performance standards in our data center environments.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ6d/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">✓</span>
+            <span class="tool-name">Self-Check</span>
+          </div>
+          <p class="tool-desc">Self-Check is the behaviour of an individual prior to performing an action or operation. Self-Check is a "thinking" process where an operator focuses on their activity, reflects on whether their actions make sense, anticipate outcomes, and evaluate system responses.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ5H/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+      </div>
+
+      <!-- March -->
+      <div class="month-col">
+        <div class="month-header" style="background:#00897B;">March 2026</div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">✓✓</span>
+            <span class="tool-name">Independent Verification</span>
+          </div>
+          <p class="tool-desc">Defined by two concepts, Independence and Verification, the Independent Verification process is rooted in the philosophy that it is less likely that two operators will make the same mistake if those operators behave independently.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4si3fJ/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">⏸️</span>
+            <span class="tool-name">Take a Minute (Arrival Focus)</span>
+          </div>
+          <p class="tool-desc">Arriving at a job site can be one of the most critical moments for error prevention. Take a Minutes (TAM) is a technique FacOps teams use to pause after arriving at a work location and re-focus their situational awareness.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4si6CJ/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+      </div>
+
+    </div><!-- /month-grid Q1 -->
+  </div><!-- /quarter-wrap Q1 -->
+
+  <hr class="section-hr">
+
+  <!-- ═══════════════════════════════════════════════════════ Q2 -->
+  <div class="quarter-wrap">
+    <div class="quarter-label">Q2</div>
+    <div class="month-grid">
+
+      <!-- April -->
+      <div class="month-col">
+        <div class="month-header" style="background:#E65100;">April 2026</div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">🧠</span>
+            <span class="tool-name">Critical Mindset</span>
+          </div>
+          <p class="tool-desc">Critical Mindset is an error prevention tool that empowers all levels of the FacOps organization to challenge operational actions, operating conditions, and decisions to ensure understanding and confront complacency.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ3J/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">💬</span>
+            <span class="tool-name">3-Way Communication</span>
+          </div>
+          <p class="tool-desc">During critical facility operations, communication is an essential element of Operator Performance. Operation of components, equipment, or systems can often include similar sounding or repeating nomenclature and requires clear communication for operators to identify errors or intervene when an error is identified. Using 3-way communication, a sender and receiver share information using a structured format.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ3F/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+      </div>
+
+      <!-- May -->
+      <div class="month-col">
+        <div class="month-header" style="background:#00897B;">May 2026</div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">🛑</span>
+            <span class="tool-name">Stop Work</span>
+          </div>
+          <p class="tool-desc">FacOps teams at every level are empowered with the responsibility to Stop Work activities when Safety Concerns or uncertainty exists.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ6m/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">🏴</span>
+            <span class="tool-name">Flagging</span>
+          </div>
+          <p class="tool-desc">Flagging is an Operator Performance method that allows operators to use temporary identifying tools (e.g., Magnets, Stickers, Signs) to mark components that operators intend to operate.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ3R/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+      </div>
+
+      <!-- June -->
+      <div class="month-col">
+        <div class="month-header" style="background:#1565C0;">June 2026</div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">👥</span>
+            <span class="tool-name">Reader-Operator</span>
+          </div>
+          <p class="tool-desc">Reader-Operator is the behaviour of an individual to engage with another knowledgeable team member by communicating their intended actions, and expected responses, in a way that the knowledgeable team member has an opportunity to intervene to prevent an error.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ5B/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">🤝</span>
+            <span class="tool-name">Peer Check</span>
+          </div>
+          <p class="tool-desc">Peer Check is the behaviour of an individual to engage with another knowledgeable team member (i.e. peer) by communicating their intended actions, and expected responses, in a way that the knowledgeable team member has an opportunity to intervene to prevent an error.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/5ltGW/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">📍</span>
+            <span class="tool-name">Placekeeping</span>
+          </div>
+          <p class="tool-desc">During the performance of FacOps Procedures, FacOps Teams keep and track their position in the procedure either electronically, or on a paper copy of their procedure, by annotating the step that they are currently performing and documenting steps that are complete.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ41/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+      </div>
+
+    </div><!-- /month-grid Q2 -->
+  </div><!-- /quarter-wrap Q2 -->
+
+  <hr class="section-hr">
+
+  <!-- ═══════════════════════════════════════════════════════ Q3 -->
+  <div class="quarter-wrap">
+    <div class="quarter-label">Q3</div>
+    <div class="month-grid">
+
+      <!-- July -->
+      <div class="month-col">
+        <div class="month-header" style="background:#7B2D8B;">July 2026</div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">📋</span>
+            <span class="tool-name">Pre-Work Brief</span>
+          </div>
+          <p class="tool-desc">Pre-Work Briefings are opportunities to uncover misunderstandings, gaps in work readiness, safety concerns, or questions that workers may have. The collaborative briefs give opportunities to the work activity participants to ask questions and share knowledge.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ50/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">📖</span>
+            <span class="tool-name">Procedure Use and Adherence</span>
+          </div>
+          <p class="tool-desc">Well-designed FacOps procedures incorporate precautions, limitations, system limitations, safety, risks, and operational guidance. These procedures enable well-understood operations and maintenance.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ5z/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+      </div>
+
+      <!-- August -->
+      <div class="month-col">
+        <div class="month-header" style="background:#E91E8C;">August 2026</div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">👁️</span>
+            <span class="tool-name">Situational Awareness</span>
+          </div>
+          <p class="tool-desc">Central to error prevention is an awareness of one's own actions and behaviours, and the actions and behaviours of those around us. Situational Awareness is the behaviour of teams and managers to observe, coach, and uphold high team performance standards in our data center environments.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ6d/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">✓</span>
+            <span class="tool-name">Self-Check</span>
+          </div>
+          <p class="tool-desc">Self-Check is the behaviour of an individual prior to performing an action or operation. Self-Check is a "thinking" process where an operator focuses on their activity, reflects on whether their actions make sense, anticipate outcomes, and evaluate system responses.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ5H/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+      </div>
+
+      <!-- September -->
+      <div class="month-col">
+        <div class="month-header" style="background:#00897B;">September 2026</div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">✓✓</span>
+            <span class="tool-name">Independent Verification</span>
+          </div>
+          <p class="tool-desc">Defined by two concepts, Independence and Verification, the Independent Verification process is rooted in the philosophy that it is less likely that two operators will make the same mistake if those operators behave independently.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4si3fJ/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">⏸️</span>
+            <span class="tool-name">Take a Minute (Arrival Focus)</span>
+          </div>
+          <p class="tool-desc">Arriving at a job site can be one of the most critical moments for error prevention. Take a Minutes (TAM) is a technique FacOps teams use to pause after arriving at a work location and re-focus their situational awareness.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4si6CJ/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+      </div>
+
+    </div><!-- /month-grid Q3 -->
+  </div><!-- /quarter-wrap Q3 -->
+
+  <hr class="section-hr">
+
+  <!-- ═══════════════════════════════════════════════════════ Q4 -->
+  <div class="quarter-wrap">
+    <div class="quarter-label">Q4</div>
+    <div class="month-grid">
+
+      <!-- October -->
+      <div class="month-col">
+        <div class="month-header" style="background:#E65100;">October 2026</div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">🧠</span>
+            <span class="tool-name">Critical Mindset</span>
+          </div>
+          <p class="tool-desc">Critical Mindset is an error prevention tool that empowers all levels of the FacOps organization to challenge operational actions, operating conditions, and decisions to ensure understanding and confront complacency.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ3J/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">💬</span>
+            <span class="tool-name">3-Way Communication</span>
+          </div>
+          <p class="tool-desc">During critical facility operations, communication is an essential element of Operator Performance. Operation of components, equipment, or systems can often include similar sounding or repeating nomenclature and requires clear communication for operators to identify errors or intervene when an error is identified. Using 3-way communication, a sender and receiver share information using a structured format.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ3F/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+      </div>
+
+      <!-- November -->
+      <div class="month-col">
+        <div class="month-header" style="background:#00897B;">November 2026</div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">🛑</span>
+            <span class="tool-name">Stop Work</span>
+          </div>
+          <p class="tool-desc">FacOps teams at every level are empowered with the responsibility to Stop Work activities when Safety Concerns or uncertainty exists.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ6m/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">🏴</span>
+            <span class="tool-name">Flagging</span>
+          </div>
+          <p class="tool-desc">Flagging is an Operator Performance method that allows operators to use temporary identifying tools (e.g., Magnets, Stickers, Signs) to mark components that operators intend to operate.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ3R/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+      </div>
+
+      <!-- December -->
+      <div class="month-col">
+        <div class="month-header" style="background:#1565C0;">December 2026</div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">👥</span>
+            <span class="tool-name">Reader-Operator</span>
+          </div>
+          <p class="tool-desc">Reader-Operator is the behaviour of an individual to engage with another knowledgeable team member by communicating their intended actions, and expected responses, in a way that the knowledgeable team member has an opportunity to intervene to prevent an error.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ5B/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">🤝</span>
+            <span class="tool-name">Peer Check</span>
+          </div>
+          <p class="tool-desc">Peer Check is the behaviour of an individual to engage with another knowledgeable team member (i.e. peer) by communicating their intended actions, and expected responses, in a way that the knowledgeable team member has an opportunity to intervene to prevent an error.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/5ltGW/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+
+        <div class="tool-card">
+          <div class="tool-card-head">
+            <span class="tool-icon">📍</span>
+            <span class="tool-name">Placekeeping</span>
+          </div>
+          <p class="tool-desc">During the performance of FacOps Procedures, FacOps Teams keep and track their position in the procedure either electronically, or on a paper copy of their procedure, by annotating the step that they are currently performing and documenting steps that are complete.</p>
+          <div class="tool-video">▶ <a href="https://www.internalfb.com/intern/px/p/4sJ41/" target="_blank">Training Video: Watch Here</a></div>
+        </div>
+      </div>
+
+    </div><!-- /month-grid Q4 -->
+  </div><!-- /quarter-wrap Q4 -->
+
+  <hr class="section-hr">
+
+  <!-- ═══════════════════════════════════════════════════════ Error Precursors -->
+  <div class="ep-section">
+    <h2>Error Precursors</h2>
+    <p class="ep-intro">There are several EPTs that are considered 'Always Use' and must be incorporated into all tasks. These include approaching all tasks with a Critical Mindset, maintaining Situational Awareness, and adhering to our Procedure Use standards. The consistent application of these EPTs are essential to error prevention regardless of the complexity of the task.</p>
+    <div class="always-use-row">
+      <span class="au-badge">⭐ Critical Mindset</span>
+      <span class="au-badge">⭐ Situational Awareness</span>
+      <span class="au-badge">⭐ Procedure Use &amp; Adherence</span>
+    </div>
+    <table class="ep-table">
+      <thead>
+        <tr>
+          <th>Task Demands</th>
+          <th>Individual Capabilities</th>
+          <th>Work Environment</th>
+          <th>Human Nature</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. Time pressure (in a hurry)</td>
+          <td>1. Unfamiliarity with task / First time</td>
+          <td>1. Distractions / Interruptions</td>
+          <td>1. Stress</td>
+        </tr>
+        <tr>
+          <td>2. High workload (large memory)</td>
+          <td>2. Lack of knowledge (faulty mental mode)</td>
+          <td>2. Changes / Departure from routine</td>
+          <td>2. Habit patterns</td>
+        </tr>
+        <tr>
+          <td>3. Simultaneous, multiple actions</td>
+          <td>3. New techniques not used before</td>
+          <td>3. Confusing displays or controls</td>
+          <td>3. Assumptions</td>
+        </tr>
+        <tr>
+          <td>4. Repetitive actions / Monotony</td>
+          <td>4. Imprecise communication tools</td>
+          <td>4. Abnormal operating conditions</td>
+          <td>4. Complacency / Overconfidence</td>
+        </tr>
+        <tr>
+          <td>5. Irreversible actions</td>
+          <td>5. Lack of proficiency / Inexperience</td>
+          <td>5. Hidden system / equipment response</td>
+          <td>5. Mind-set (intentions)</td>
+        </tr>
+        <tr>
+          <td>6. Interpretation requirements</td>
+          <td>6. Indistinct problem-solving skills</td>
+          <td>6. Unexpected equipment conditions</td>
+          <td>6. Inaccurate risk perception</td>
+        </tr>
+        <tr>
+          <td>7. Unclear goals, role, or responsibilities</td>
+          <td>7. Unsafe attitudes</td>
+          <td>7. Lack of alternative indication</td>
+          <td>7. Mental shortcuts or biases</td>
+        </tr>
+        <tr>
+          <td>8. Lack of or unclear standards</td>
+          <td>8. Illness, fatigue, or injury</td>
+          <td>8. Personality conflict</td>
+          <td>8. Limited short-term memory</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <div class="doc-footer">
+    CLN Error Prevention Programme &nbsp;·&nbsp; EPT Training Calendar 2026 &nbsp;·&nbsp; FacOps
+  </div>
+
+</div><!-- /page -->
+
+<script>
+  // Live clock
+  function tick() {
+    const now = new Date();
+    document.getElementById('clock').textContent = now.toLocaleString('en-GB', {
+      weekday: 'short', day: 'numeric', month: 'short',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // Highlight current month header
+  (function() {
+    const monthNames = [
+      'January 2026','February 2026','March 2026',
+      'April 2026','May 2026','June 2026',
+      'July 2026','August 2026','September 2026',
+      'October 2026','November 2026','December 2026'
+    ];
+    const currentMonth = monthNames[new Date().getMonth()];
+    document.querySelectorAll('.month-header').forEach(el => {
+      if (el.textContent.trim() === currentMonth) {
+        el.style.outline = '3px solid #FFD600';
+        el.style.outlineOffset = '-3px';
+        el.insertAdjacentHTML('beforeend', ' <span style="background:#FFD600;color:#1a237e;border-radius:3px;padding:1px 6px;font-size:0.65rem;font-weight:900;vertical-align:middle;margin-left:6px;">CURRENT</span>');
+      }
+    });
+  })();
+</script>
+</body>
+</html>
