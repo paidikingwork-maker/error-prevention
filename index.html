@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EPT Calendar 2026 — Error Prevention Tools</title>
+  <title>EPT Calendar — Error Prevention Tools</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -222,7 +222,7 @@
 
   <!-- Status bar -->
   <div class="status-bar">
-    <div><span class="live-dot"></span>CLN Error Prevention Programme · EPT Calendar 2026</div>
+    <div><span class="live-dot"></span>CLN Error Prevention Programme · EPT Calendar</div>
     <div class="clock" id="clock"></div>
   </div>
 
@@ -235,7 +235,7 @@
         <div class="logo-ep">Error Prevention</div>
       </div>
     </div>
-    <div class="doc-title">EPT CALENDAR <span>2026</span></div>
+    <div class="doc-title">EPT CALENDAR</div>
     <div class="doc-subtitle">Error Prevention Tools Training Schedule</div>
   </div>
 
@@ -273,7 +273,7 @@
 
       <!-- January -->
       <div class="month-col">
-        <div class="month-header" style="background:#7B2D8B;">January 2026</div>
+        <div class="month-header" style="background:#7B2D8B;">January</div>
 
         <div class="tool-card">
           <div class="tool-card-head">
@@ -296,7 +296,7 @@
 
       <!-- February -->
       <div class="month-col">
-        <div class="month-header" style="background:#E91E8C;">February 2026</div>
+        <div class="month-header" style="background:#E91E8C;">February</div>
 
         <div class="tool-card">
           <div class="tool-card-head">
@@ -319,7 +319,7 @@
 
       <!-- March -->
       <div class="month-col">
-        <div class="month-header" style="background:#00897B;">March 2026</div>
+        <div class="month-header" style="background:#00897B;">March</div>
 
         <div class="tool-card">
           <div class="tool-card-head">
@@ -352,7 +352,7 @@
 
       <!-- April -->
       <div class="month-col">
-        <div class="month-header" style="background:#E65100;">April 2026</div>
+        <div class="month-header" style="background:#E65100;">April</div>
 
         <div class="tool-card">
           <div class="tool-card-head">
@@ -375,7 +375,7 @@
 
       <!-- May -->
       <div class="month-col">
-        <div class="month-header" style="background:#00897B;">May 2026</div>
+        <div class="month-header" style="background:#00897B;">May</div>
 
         <div class="tool-card">
           <div class="tool-card-head">
@@ -398,7 +398,7 @@
 
       <!-- June -->
       <div class="month-col">
-        <div class="month-header" style="background:#1565C0;">June 2026</div>
+        <div class="month-header" style="background:#1565C0;">June</div>
 
         <div class="tool-card">
           <div class="tool-card-head">
@@ -440,7 +440,7 @@
 
       <!-- July -->
       <div class="month-col">
-        <div class="month-header" style="background:#7B2D8B;">July 2026</div>
+        <div class="month-header" style="background:#7B2D8B;">July</div>
 
         <div class="tool-card">
           <div class="tool-card-head">
@@ -463,7 +463,7 @@
 
       <!-- August -->
       <div class="month-col">
-        <div class="month-header" style="background:#E91E8C;">August 2026</div>
+        <div class="month-header" style="background:#E91E8C;">August</div>
 
         <div class="tool-card">
           <div class="tool-card-head">
@@ -486,7 +486,7 @@
 
       <!-- September -->
       <div class="month-col">
-        <div class="month-header" style="background:#00897B;">September 2026</div>
+        <div class="month-header" style="background:#00897B;">September</div>
 
         <div class="tool-card">
           <div class="tool-card-head">
@@ -519,7 +519,7 @@
 
       <!-- October -->
       <div class="month-col">
-        <div class="month-header" style="background:#E65100;">October 2026</div>
+        <div class="month-header" style="background:#E65100;">October</div>
 
         <div class="tool-card">
           <div class="tool-card-head">
@@ -542,7 +542,7 @@
 
       <!-- November -->
       <div class="month-col">
-        <div class="month-header" style="background:#00897B;">November 2026</div>
+        <div class="month-header" style="background:#00897B;">November</div>
 
         <div class="tool-card">
           <div class="tool-card-head">
@@ -565,7 +565,7 @@
 
       <!-- December -->
       <div class="month-col">
-        <div class="month-header" style="background:#1565C0;">December 2026</div>
+        <div class="month-header" style="background:#1565C0;">December</div>
 
         <div class="tool-card">
           <div class="tool-card-head">
@@ -673,40 +673,41 @@
 
   <!-- Footer -->
   <div class="doc-footer">
-    CLN Error Prevention Programme &nbsp;·&nbsp; EPT Training Calendar 2026 &nbsp;·&nbsp; FacOps
+    CLN Error Prevention Programme &nbsp;·&nbsp; EPT Training Calendar &nbsp;·&nbsp; FacOps
   </div>
 
 </div><!-- /page -->
 
 <script>
-  // Live clock
+  // Keep the existing local clock and month marker current, even if the page stays open.
+  const monthHeaders = Array.from(document.querySelectorAll('.month-header'));
+  let activeHeader = null;
+  let currentBadge = null;
+
   function tick() {
     const now = new Date();
     document.getElementById('clock').textContent = now.toLocaleString('en-GB', {
       weekday: 'short', day: 'numeric', month: 'short',
       hour: '2-digit', minute: '2-digit', second: '2-digit'
     });
+
+    const header = monthHeaders[now.getMonth()];
+    if (!header || header === activeHeader) return;
+    if (activeHeader) {
+      activeHeader.style.outline = '';
+      activeHeader.style.outlineOffset = '';
+      currentBadge.remove();
+    }
+    header.style.outline = '3px solid #FFD600';
+    header.style.outlineOffset = '-3px';
+    currentBadge = document.createElement('span');
+    currentBadge.style.cssText = 'background:#FFD600;color:#1a237e;border-radius:3px;padding:1px 6px;font-size:0.65rem;font-weight:900;vertical-align:middle;margin-left:6px;';
+    currentBadge.textContent = 'CURRENT';
+    header.appendChild(currentBadge);
+    activeHeader = header;
   }
   tick();
   setInterval(tick, 1000);
-
-  // Highlight current month header
-  (function() {
-    const monthNames = [
-      'January 2026','February 2026','March 2026',
-      'April 2026','May 2026','June 2026',
-      'July 2026','August 2026','September 2026',
-      'October 2026','November 2026','December 2026'
-    ];
-    const currentMonth = monthNames[new Date().getMonth()];
-    document.querySelectorAll('.month-header').forEach(el => {
-      if (el.textContent.trim() === currentMonth) {
-        el.style.outline = '3px solid #FFD600';
-        el.style.outlineOffset = '-3px';
-        el.insertAdjacentHTML('beforeend', ' <span style="background:#FFD600;color:#1a237e;border-radius:3px;padding:1px 6px;font-size:0.65rem;font-weight:900;vertical-align:middle;margin-left:6px;">CURRENT</span>');
-      }
-    });
-  })();
 </script>
 </body>
 </html>
